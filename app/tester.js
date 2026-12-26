@@ -1,9 +1,8 @@
-// Modalità tester nascosta. GPL-3.0.
-// Si attiva aprendo la pagina con #tester oppure toccando 5 volte la barra in alto.
+// Modalità tester. GPL-3.0.
+// Il pulsante «Tester» è sempre visibile in basso a destra.
 // Scrive i valori nel registro salvato in localStorage, che il motore legge all'avvio.
 (() => {
   const ROOT = (window.tabbozSim ? window.tabbozSim.radice : 'HKEY_CURRENT_USER\\Software\\Obscured Truckware\\Tabboz Simulator 32');
-  const FLAG = 'tabboz.tester';
   const key = name => ROOT + '\\' + name;
   const read = name => {
     try { return JSON.parse(localStorage.getItem(key(name)) || '{}')['']; } catch { return undefined; }
@@ -23,8 +22,10 @@
     ['Figo', {soldi: 3000, paghetta: 100, reputazione: 70, fama: 70, studio: 70, rapporti: 75}],
     ['Leggenda', {soldi: 999999, paghetta: 500, reputazione: 100, fama: 100, studio: 100, rapporti: 100}],
   ];
+  const maranza = window.tabbozSim?.id === 'maranza';
+  const unit = name => maranza && ['soldi','paghetta'].includes(name) ? 2 : 1;
   const FIELDS = [
-    ['soldi', 'Soldi (migliaia di lire)', 0, 99999999],
+    ['soldi', maranza ? 'Soldi (€)' : 'Soldi (migliaia di lire)', 0, 99999999],
     ['paghetta', 'Paghetta settimanale (migliaia)', 0, 99999],
     ['reputazione', 'Reputazione', 0, 100],
     ['fama', 'Figosità', 0, 100],
@@ -57,7 +58,6 @@
     return null;
   }
 
-  let dialog, toggle;
   function buildPanel() {
     const panel = document.createElement('dialog');
     panel.id = 'tester';
@@ -68,12 +68,12 @@
       <div class="fields"></div>
       <div class="quick"><button type="button" data-add="100">+100.000 L</button><button type="button" data-add="1000">+1.000.000 L</button></div>
       <output aria-live="polite"></output>
-      <div class="row"><button value="apply" class="primary">Applica e ricarica</button><button value="close">Chiudi</button><button type="button" class="off">Disattiva tester</button></div>
+      <div class="row"><button value="apply" class="primary">Applica e ricarica</button><button value="close">Chiudi</button></div>
     </form>`;
     const form = panel.querySelector('form');
     for (const [name, label, min, max] of FIELDS) {
       const row = document.createElement('label');
-      row.innerHTML = `<span>${label}</span><input type="number" inputmode="numeric" name="${name}" min="${min}" max="${max}">`;
+      row.innerHTML = `<span>${label}</span><input type="number" inputmode="numeric" name="${name}" min="${min}" max="${max / unit(name)}" step="${1 / unit(name)}">`;
       panel.querySelector('.fields').append(row);
     }
     for (const [label, values] of LEVELS) {
@@ -84,18 +84,12 @@
       panel.querySelector('.levels').append(b);
     }
     for (const b of panel.querySelectorAll('[data-add]')) {
-      b.onclick = () => { form.elements.soldi.value = Number(form.elements.soldi.value || 0) + Number(b.dataset.add); };
+      if (maranza) b.textContent = '+' + window.tabbozSim.euro(Number(b.dataset.add) / 2);
+      b.onclick = () => { form.elements.soldi.value = Number(form.elements.soldi.value || 0) + Number(b.dataset.add) / unit('soldi'); };
     }
-    panel.querySelector('.off').onclick = () => {
-      localStorage.removeItem(FLAG);
-      panel.close();
-      toggle.remove();
-      panel.remove();
-      toggle = dialog = null;
-    };
     form.onsubmit = event => {
       if (event.submitter?.value !== 'apply') return;
-      const values = Object.fromEntries(FIELDS.map(([name]) => [name, form.elements[name].value]));
+      const values = Object.fromEntries(FIELDS.map(([name]) => [name, Number(form.elements[name].value) * unit(name)]));
       const error = apply(values);
       if (error) {
         event.preventDefault();
@@ -107,37 +101,16 @@
     document.body.append(panel);
     return panel;
   }
-  const fill = (form, values) => { for (const [name] of FIELDS) form.elements[name].value = values[name]; };
+  const fill = (form, values) => { for (const [name] of FIELDS) form.elements[name].value = values[name] / unit(name); };
 
-  function enable() {
-    localStorage.setItem(FLAG, '1');
-    if (toggle) return;
-    dialog = buildPanel();
-    toggle = document.createElement('button');
-    toggle.id = 'tester-toggle';
-    toggle.textContent = 'Tester';
-    toggle.onclick = () => {
-      dialog.querySelector('output').textContent = '';
-      fill(dialog.querySelector('form'), current());
-      dialog.showModal();
-    };
-    document.body.append(toggle);
-  }
-
-  const fromHash = () => {
-    if (location.hash !== '#tester') return false;
-    history.replaceState(null, '', location.pathname + location.search);
-    enable();
-    return true;
+  const dialog = buildPanel();
+  const toggle = document.createElement('button');
+  toggle.id = 'tester-toggle';
+  toggle.textContent = '🛠 Tester';
+  toggle.onclick = () => {
+    dialog.querySelector('output').textContent = '';
+    fill(dialog.querySelector('form'), current());
+    dialog.showModal();
   };
-  if (!fromHash() && localStorage.getItem(FLAG) === '1') enable();
-  window.addEventListener('hashchange', fromHash);
-
-  // 5 tocchi rapidi sulla barra in alto.
-  let taps = 0, timer;
-  document.querySelector('.mast')?.addEventListener('click', () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => { taps = 0; }, 1500);
-    if (++taps >= 5) { taps = 0; enable(); }
-  });
+  document.body.append(toggle);
 })();

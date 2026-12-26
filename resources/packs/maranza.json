@@ -9,22 +9,28 @@
     "nome": "Nessun mezzo"
    },
    {
-    "nome": "Xiaomeh Pro 2"
+    "nome": "Xiaomeh Pro 2",
+    "prezzo": 2498
    },
    {
-    "nome": "Segwey Ninebot Max"
+    "nome": "Segwey Ninebot Max",
+    "prezzo": 4348
    },
    {
-    "nome": "Yamaha T-Maxxo usato"
+    "nome": "Yamaha T-Maxxo usato",
+    "prezzo": 6498
    },
    {
-    "nome": "Xiaomeh Pro 2 sbloccato"
+    "nome": "Xiaomeh Pro 2 sbloccato",
+    "prezzo": 4298
    },
    {
-    "nome": "Xiaomeh Ultra 4"
+    "nome": "Xiaomeh Ultra 4",
+    "prezzo": 5998
    },
    {
-    "nome": "Segwey GT Sport"
+    "nome": "Segwey GT Sport",
+    "prezzo": 6348
    },
    {
     "nome": "BMV Serie 1 del cugino"

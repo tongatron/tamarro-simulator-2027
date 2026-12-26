@@ -213,8 +213,8 @@ button:disabled { color: #808080; text-shadow: 1px 1px #fff; opacity: 1 }
   .profile dl { grid-template-columns: 1fr auto }
 }
 
-/* Modalità tester (nascosta: #tester o 5 tocchi sulla barra in alto). */
-#tester-toggle { position: fixed; right: max(12px,env(safe-area-inset-right)); bottom: max(12px,env(safe-area-inset-bottom)); z-index: 9999; min-height: 36px; padding: 6px 12px; font-size: .8rem; font-weight: bold; color: var(--navy) }
+/* Modalità tester: pulsante sempre in vista. */
+#tester-toggle { position: fixed; right: max(12px,env(safe-area-inset-right)); bottom: max(12px,env(safe-area-inset-bottom)); z-index: 9999; min-height: 48px; padding: 10px 18px; font-size: 1rem; font-weight: bold; color: #000; background: #ffe600; border: 2px solid #000; box-shadow: 3px 3px 0 #000 }
 #tester { width: min(460px,94vw); max-height: 90svh; overflow: auto; padding: 0 }
 #tester form { padding: 14px }
 #tester::backdrop { background: #00000055 }
@@ -224,7 +224,6 @@ button:disabled { color: #808080; text-shadow: 1px 1px #fff; opacity: 1 }
 #tester .fields { display: grid; gap: 6px; margin-bottom: 12px }
 #tester label { font: inherit; font-size: .88rem; display: grid; grid-template-columns: 1fr 9.5em; align-items: center; gap: 8px }
 #tester output { display: block; color: #800000; font-size: .85rem; margin-bottom: 8px }
-#tester .off { margin-left: auto }
 
 /* Adatta allo schermo: su computer tutto in una schermata senza scroll. */
 html,body { height: 100% }
@@ -309,6 +308,7 @@ body { display: flex; flex-direction: column; min-height: 100svh }
 #install-banner button { min-height: 40px; padding: 6px 10px; font-size: .85rem }
 #install-banner .primary { font-weight: bold; box-shadow: 0 0 0 1px #000, var(--raised) }
 #tester-toggle { bottom: max(64px,env(safe-area-inset-bottom)) }
+body:has(#install-banner:not([hidden])) #tester-toggle { bottom: calc(env(safe-area-inset-bottom) + 92px) }
 .dashboard .title-bar-text { font-size: 0 !important }
 .dashboard .title-bar-text::after { content: var(--sim-titolo,'Tabboz Simulator'); font-size: .9rem }
 
@@ -348,3 +348,106 @@ body { display: flex; flex-direction: column; min-height: 100svh }
 .sim-scelta button small { font-size: .72rem; color: #404040; line-height: 1.2 }
 .sim-scelta button[aria-checked=true] { box-shadow: var(--pressed); background: var(--field) }
 .sim-scelta button[aria-checked=true] b { color: var(--navy) }
+
+/* Maranza '26: cromature chiare, viola e dettagli fluo sulle finestre in pixel art. */
+:root[data-sim="maranza"] {
+  --desk: #30243f; --navy: #452763; --sky: #774398;
+  --paper: #e6e2eb; --panel: #f0edf4; --field: #fffcff; --line: #93849f;
+  --acid: #c8fa45;
+}
+[data-sim="maranza"] #screen {
+  background-image: repeating-linear-gradient(135deg, transparent 0 15px, #ffffff08 15px 16px);
+}
+[data-sim="maranza"] :is(.cover,.portrait) {
+  background-color: #bcdf68;
+  background-image: radial-gradient(#8baa50 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+[data-sim="maranza"] .cover img { transform: none; filter: drop-shadow(4px 6px 0 #36244238) }
+[data-sim="maranza"] :is(#start,#landing) h1 em { color: #5b4868 }
+[data-sim="maranza"] #start .sim-scelta button[aria-checked=true],
+[data-sim="maranza"] #start #play:enabled,
+[data-sim="maranza"] #landing .primary { background: var(--acid); color: #241a2c }
+
+/* Interfaccia Maranza */
+:root[data-sim=maranza] {
+  --desk:#f1eef5; --paper:#fff; --field:#f6f4f8; --navy:#432661; --sky:#614381;
+  --raised:0 0 0 1px #ded8e5; --sunken:inset 0 0 0 1px #ded8e5; --pressed:inset 0 0 0 2px #795996;
+}
+[data-sim=maranza] body,[data-sim=maranza] #screen {font-family:system-ui,sans-serif;background:var(--desk);color:#271f30}
+[data-sim=maranza] .mast {background:#281d34;color:white;padding:10px clamp(12px,4vw,48px);box-shadow:none}
+[data-sim=maranza] .mast .version {background:transparent;box-shadow:none}
+[data-sim=maranza] :is(#start,#landing,.window.sheet,.messagebox,.profile,.activities,.saves,.overview details) {border-radius:16px;box-shadow:0 2px 14px #39224912;border:1px solid #ded8e5}
+[data-sim=maranza] :is(#start,#landing,.window.sheet,.messagebox) {padding:0}
+[data-sim=maranza] :is(#start,#landing) > .win-title {display:none}
+[data-sim=maranza] #start {grid-template-rows:auto;overflow:auto}
+[data-sim=maranza] .cover {margin:0;min-height:180px;background-color:#cab7e7;background-image:radial-gradient(#aa91ce 1px,transparent 1px);background-size:8px 8px}
+[data-sim=maranza] :is(.window .title-bar,.overview summary) {border-radius:12px;background:#443252;color:white;padding:8px 14px}
+[data-sim=maranza] :is(#start,.window,.mast-tools,.borsello) :is(button,a:not(.credits a)) {border-radius:8px}
+[data-sim=maranza] #start #play:enabled,[data-sim=maranza] .borsello .azioni button {background:#c9ef74;color:#202819;border:0;box-shadow:none;font-weight:700}
+[data-sim=maranza] .tiles button {padding:8px 12px;background:#f8f6fa;font-weight:600}
+[data-sim=maranza] .tiles button:first-child {grid-column:1/-1;background:#e6d9f3}
+[data-sim=maranza] .tiles button:first-child::before {background-image:url(resources/packs/maranza/maranza.png)}
+[data-sim=maranza] .profile :is(dt,dd) {box-shadow:none;border-bottom:1px solid #e6e1ea}
+[data-sim=maranza] :focus-visible {outline:3px solid #915bc1!important;outline-offset:1px}
+.prova {width:min(590px,100%);margin:clamp(16px,5vh,48px) auto;padding:0 16px}
+.prova > p {color:#62566b;font-size:.88rem}
+.borsello {width:min(550px,94vw);max-height:90dvh;overflow:auto;padding:clamp(16px,4vw,28px);border:1px solid #ded8e5;border-radius:20px;background:white;color:#271f30;box-shadow:0 10px 40px #33244215}
+.prova .borsello {width:100%;max-height:none}
+.borsello::backdrop {background:#21162e88}
+.borsello header,.borsello .scheda-tipo {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.borsello h1 {margin:0;font-size:clamp(22px,5vw,32px);letter-spacing:-.04em}
+.borsello h2 {font-size:1.15rem;margin:20px 0 8px}
+.borsello .scheda-tipo {justify-content:flex-start;background:#f1ecf6;border-radius:14px;padding:12px;margin:16px 0}
+.borsello .scena {position:relative;align-self:stretch;display:grid;align-items:end;flex:none;width:clamp(70px,17vw,110px)}
+.borsello .scena img {width:100%;image-rendering:pixelated}
+.borsello .nuvola {position:absolute;right:0;top:0;color:#78658e;font-size:24px}
+.borsello label {display:grid;gap:4px;font-weight:600;font-size:.85rem}
+.borsello select,.borsello button {font:inherit;border:1px solid #d5cedc;background:white;color:#302339;border-radius:8px;padding:9px 12px;min-height:44px}
+.borsello p,.borsello output {font-size:.875rem;line-height:1.45}
+.borsello dl {display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 14px;gap:8px}
+.borsello dl div {background:#f6f4f8;border-radius:10px;padding:10px}
+.borsello dt {font-size:.8rem;color:#61536c}
+.borsello dd {font-size:1.1rem;font-weight:700;margin:4px 0}
+.borsello .azioni {display:flex;flex-wrap:wrap;gap:8px}
+.borsello .azioni button:disabled {background:#ece9ef;color:#625b66;text-shadow:none}
+.borsello output {display:block;min-height:1.5em;margin:10px 0;color:#583b72}
+
+[data-sim=maranza] .profile .portrait {
+  position:relative; isolation:isolate; min-height:160px; border-radius:12px;
+  background:linear-gradient(155deg,#efe8fa 0 57%,#d7cce3 57% 79%,#cdc1d9 79%); box-shadow:none
+}
+[data-sim=maranza] .profile .portrait canvas {visibility:hidden}
+[data-sim=maranza] .profile .portrait .figura-maranza {
+  position:absolute; inset:3% 4%; width:92%; height:94%; object-fit:contain; image-rendering:pixelated
+}
+.sheet-body > .intro-maranza {
+  display:grid; grid-template-columns:1.2fr 1fr; align-items:center; gap:8px;
+  padding:clamp(16px,5vw,36px); border-radius:14px; color:white;
+  background:linear-gradient(115deg,#34223e 0 62%,#d1e792 62%);
+}
+.intro-maranza h1 {margin:0; color:#d5fa79; font:800 clamp(27px,6vw,48px)/.98 system-ui; letter-spacing:-.05em}
+.intro-maranza p {max-width:22ch; font:500 .95rem/1.45 system-ui}
+.intro-maranza img {width:100%;height:clamp(160px,35vh,280px);object-fit:contain;image-rendering:pixelated}
+
+[data-sim=maranza] .sheet-body.catalog {padding:16px;gap:14px;background:#faf9fc;font-family:system-ui,sans-serif}
+.catalog-items {display:grid;gap:8px}
+.catalog-choice {position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;min-height:54px;padding:12px 14px 12px 39px;background:white;border:1px solid #dcd5e4;border-radius:12px;cursor:pointer}
+.catalog-choice:has(:checked) {border-color:#76508b;box-shadow:0 0 0 1px #76508b;background:#f3edf8}
+.catalog-choice:has(:focus-visible) {outline:3px solid #795597}
+.catalog-choice::before {content:'';position:absolute;left:13px;width:13px;height:13px;border:1px solid #9a8da4;border-radius:50%}
+.catalog-choice:has(:checked)::before {background:#624478;box-shadow:inset 0 0 0 3px white}
+.catalog-choice strong {font-size:.94rem;line-height:1.35}
+.catalog-choice > span,.catalog-choice label {font-variant-numeric:tabular-nums;color:#52346c;font-weight:650}
+.sheet-body .catalog-choice label {padding:0;margin:0;min-height:0}
+.sheet-body .catalog-choice label:empty {display:none}
+.catalog-choice label::before,.catalog-choice label::after {display:none!important}
+.catalog .dlg_item:not(button):not(input) {position:static!important;width:auto!important;height:auto!important;box-shadow:none;border:0}
+.catalog-summary {margin:0;background:#f0ecf4;border-radius:12px;padding:6px 14px}
+.catalog-summary > div {display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;gap:12px}
+.catalog-summary > div:has(dd > :empty),.catalog-summary > div:has([data-blank]) {display:none}
+.catalog-summary dd {margin:0;text-align:right;font-weight:650}
+.catalog-actions {display:flex;gap:8px}
+.catalog-actions button {flex:1}
+[data-sim=maranza] .catalog-actions .button_ok {background:#d2ed97!important}
+.catalog-actions button::before {display:none!important}

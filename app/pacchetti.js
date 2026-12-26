@@ -9,6 +9,7 @@
   const BASE = 'HKEY_CURRENT_USER\\Software\\Obscured Truckware\\';
 
   const scelto = () => {
+    if (location.hostname === 'maranzasimulator.tongatron.org') return 'maranza';
     const daLink = new URLSearchParams(location.search).get('sim');
     if (daLink && ELENCO.some(p => p.id === daLink)) {
       try { localStorage.setItem('tabboz.sim', daLink); } catch {}
@@ -45,6 +46,10 @@
     if (!mappe.has(obj)) mappe.set(obj, new Map(Object.entries(obj).map(([k, v]) => [norm(k), v])));
     return mappe.get(obj);
   };
+  const euro = valore => new Intl.NumberFormat('it-IT', {
+    style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 2
+  }).format(valore);
+  sim.euro = euro;
   function testo(s, finestra) {
     const d = sim.dati;
     if (!d || typeof s !== 'string' || !s.trim()) return s;
@@ -55,6 +60,12 @@
     if (perFinestra && perFinestra.has(t)) out = perFinestra.get(t);
     else if (generali && generali.has(t)) out = generali.get(t);
     else for (const [da, a] of d.sostituzioni || []) out = out.split(da).join(a);
+    if (id === 'maranza') {
+      out = out.replace(/\b(\d+(?:[.,]\d+)?)(?:\s*euro\b|e\b)/gi,
+        (_, n) => euro(Number(n.replace(',', '.'))));
+      out = out.replace(/\b(\d[\d.]*)\s*(?:lire\b|L\.(?!\w))/gi,
+        (_, n) => euro(Number(n.replaceAll('.', '')) / 2000));
+    }
     return out;
   }
   // Immagini: resources/bitmaps/1205.png -> l'immagine del pacchetto, se c'è.
@@ -90,12 +101,31 @@
     document.documentElement.style.setProperty('--sim-titolo', JSON.stringify(sim.titolo));
     if (id !== 'tabboz') {
       document.title = document.title.replace('Tabboz Simulator', sim.titolo);
-      document.querySelectorAll('#start h1, .mast-name').forEach(el => {
+      document.querySelectorAll('#start h1, #landing h1, .mast-name').forEach(el => {
         el.innerHTML = el.innerHTML.replace('Tabboz', info.nome);
       });
     }
+    if (id === 'maranza') {
+      const copy = {
+        titolo: sim.titolo,
+        benvenuto: 'Benvenuto in ' + sim.titolo,
+        tagline: 'La parodia del Tabboz nel 2026. Tuta da outlet, monopattino sbloccato e un solo pensiero: chi ha visto la tua storia?',
+        soldi: 'La paghetta arriva ogni settimana. Quanti euro riesci a tenere da parte?',
+        acquisti: 'Sblocca il monopattino, cerca le TN e scegli lo svapo.',
+        intro: 'Sabato al centro commerciale. Hai la tuta buona, il monopattino e la paghetta appena presa. Quanto ti dura?',
+      };
+      document.querySelectorAll('[data-sim-copy]').forEach(el => {
+        el.textContent = copy[el.dataset.simCopy];
+      });
+      document.querySelectorAll('.mast > img, #start .win-title img, .cover img').forEach(img => {
+        img.src = 'resources/packs/maranza/monopattino.png';
+      });
+      document.querySelector('.cover img').alt = 'Monopattino elettrico in pixel art';
+      document.querySelector('meta[name="theme-color"]').content =
+        getComputedStyle(document.documentElement).getPropertyValue('--desk').trim();
+    }
     const start = document.querySelector('#start h1');
-    if (!start) return;
+    if (!start || id === 'maranza') return;
     const scelta = document.createElement('div');
     scelta.className = 'sim-scelta';
     scelta.setAttribute('role', 'radiogroup');

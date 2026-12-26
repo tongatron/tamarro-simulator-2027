@@ -15,11 +15,22 @@ function modernDialog(win, id) {
   for (const button of body.querySelectorAll('.button_ok,.button_cancel')) {
     button.textContent = button.classList.contains('button_ok') ? 'OK' : 'Annulla';
   }
+  if (window.tabbozSim?.id === 'maranza') {
+    const n = Number(id);
+    if ((n >= 78 && n <= 86) || n === 121 || n === 123) catalogo(body, n);
+    if (n === 14) body.querySelector('.control107')?.parentElement.remove();
+  }
   if (Number(id) === 10) school(body);
   if (Number(id) === 7) garage(body);
   if (Number(id) === 12) {
     const logo = body.querySelector('img');
-    logo.alt = 'Tabboz Simulator';
+    if (window.tabbozSim?.id === 'maranza') {
+      const intro = document.createElement('section');
+      intro.className = 'intro-maranza';
+      intro.innerHTML = '<div><h1>Maranza<br>Simulator</h1><p>Tuta buona, borsello a tracolla e la crew che aspetta in piazza.</p></div><img class="figura-maranza">';
+      window.ritrattoMaranza(intro.querySelector('img'));
+      logo.replaceWith(intro);
+    } else logo.alt = 'Tabboz Simulator';
     const next = document.createElement('button');
     next.className = 'control202';
     next.textContent = 'Continua →';
@@ -37,6 +48,12 @@ function dashboard(win, body) {
   panel.querySelector('header p').append(' · ', control(157));
   panel.querySelector('h1').append(control(102));
   panel.querySelector('.portrait').append(control(103));
+  if (window.tabbozSim?.id === 'maranza') {
+    const figura = document.createElement('img');
+    figura.className = 'figura-maranza';
+    window.ritrattoMaranza(figura);
+    panel.querySelector('.portrait').append(figura);
+  }
   const shareStatus = document.createElement('button');
   shareStatus.className = 'share-status';
   shareStatus.textContent = 'Condividi il tuo status';
@@ -59,6 +76,12 @@ function dashboard(win, body) {
     button.style.setProperty('--icon', 'url(resources/icons/' + icon + '.gif)');
     activities.lastElementChild.append(button);
   }
+  if (window.tabbozSim?.id === 'maranza') {
+    const borsello = document.createElement('button');
+    borsello.textContent = 'Personaggio e borsello';
+    borsello.onclick = window.apriBorsello;
+    activities.lastElementChild.prepend(borsello);
+  }
   const menu = document.createElement('details');
   menu.innerHTML = '<summary>Menu di gioco</summary><div class="commands"></div>';
   for (const item of win.querySelectorAll('.main-menu > li')) {
@@ -78,6 +101,75 @@ function dashboard(win, body) {
   win.querySelector('#menubar').remove();
   body.className = 'overview';
   body.replaceChildren(panel, activities, savePanel(), menu);
+}
+
+// I controlli originali restano collegati al motore per selezione, prezzi e acquisto.
+function catalogo(body, id) {
+  const find = n => body.querySelector('.control' + n);
+  const mezzo = id === 78 || id === 79;
+  const abiti = id >= 80 && id <= 86;
+  const tabelle = window.tabbozSim.dati.tabelle;
+  const grid = document.createElement('div');
+  grid.className = 'catalog-items';
+  const descriptions = [...body.querySelectorAll('div.control.ss_center:not(.dlg_item)')];
+  const numero = el => Number(el.className.match(/control(\d+)/)[1]);
+  const radios = [...body.querySelectorAll('input[type=radio]')].sort((a,b) => numero(a) - numero(b));
+  for (const radio of radios) {
+    const row = radio.parentNode;
+    const label = row.querySelector('label');
+    const n = numero(radio);
+    const title = document.createElement('strong');
+    const price = document.createElement('span');
+    if (mezzo) {
+      const model = tabelle.mezzi[n - 120];
+      title.textContent = model.nome;
+      price.textContent = window.tabbozSim.euro(Math.floor(model.prezzo / 2));
+    } else if (id === 121) {
+      title.textContent = tabelle.telefoni[n - 110].nome;
+      price.append(find(n + 10));
+    } else if (abiti) {
+      // La descrizione è accanto al radio nella risorsa, anche nei negozi su due righe.
+      const distance = el => Math.abs(parseFloat(el.style.left) - parseFloat(row.style.left)) +
+        Math.abs(parseFloat(el.style.top) - parseFloat(row.style.top));
+      const desc = descriptions.slice().sort((a,b) => distance(a) - distance(b))[0];
+      title.textContent = desc?.textContent.trim() || 'Articolo';
+    } else {
+      title.textContent = tabelle.operatori[n - 110].nome + (n < 113 ? ' · Attivazione' : ' · Ricarica');
+    }
+    row.removeAttribute('style');
+    row.className = 'catalog-choice';
+    row.prepend(title);
+    if (mezzo || id === 121) {
+      label.setAttribute('aria-label', title.textContent);
+      label.textContent = '';
+      row.append(price);
+    } else radio.setAttribute('aria-label',title.textContent);
+    row.onclick = e => {
+      if (e.target !== radio && e.target !== label) radio.click();
+    };
+    grid.append(row);
+  }
+  const lines = document.createElement('dl');
+  lines.className = 'catalog-summary';
+  const fields = mezzo ? [['Velocità',110],['Marmitta',111],['Carburatore',112],['Cilindrata',113],['Filtro',114],['Prezzo',117]] :
+    abiti ? [['Figosità',121]] : id === 123 ? [['Abbonamento',105]] : [];
+  fields.push(['Saldo',abiti ? 120 : 104]);
+  for (const [name,n] of fields) {
+    const line = document.createElement('div');
+    const term = document.createElement('dt');
+    const value = document.createElement('dd');
+    term.textContent = name;
+    value.append(find(n)); line.append(term,value); lines.append(line);
+  }
+  const actions = document.createElement('div');
+  actions.className = 'catalog-actions';
+  const ok = find(1);
+  ok.textContent = 'Acquista';
+  ok.disabled = !radios.some(radio => radio.checked);
+  grid.addEventListener('change', () => { ok.disabled = false; });
+  actions.append(find(2), ok);
+  body.classList.add('catalog');
+  body.replaceChildren(grid,lines,actions);
 }
 
 function garage(body) {
